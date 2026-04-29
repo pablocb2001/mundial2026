@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundial 2026 - Calendario FIFA Completo</title>
+    <style>
+        :root { --verde: #004d40; --oro: #ffc107; --fondo: #f0f2f5; --rojo: #d32f2f; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--fondo); margin: 0; padding: 0; }
+        header { background: var(--verde); color: white; padding: 20px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .contenedor { max-width: 600px; margin: 10px auto; padding: 0 10px 100px 10px; }
+        .dia-sep { background: #222; color: white; padding: 8px; margin: 20px 0 8px 0; border-radius: 5px; font-size: 0.85rem; font-weight: bold; text-align: center; }
+        .card { background: white; border-radius: 8px; padding: 10px; margin-bottom: 6px; display: flex; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid var(--oro); }
+        .info { width: 75px; font-size: 0.75rem; border-right: 1px solid #eee; margin-right: 10px; color: var(--rojo); font-weight: bold; }
+        .partido-box { display: flex; flex: 1; align-items: center; justify-content: space-around; }
+        .eq { display: flex; flex-direction: column; align-items: center; width: 80px; text-align: center; }
+        .eq img { width: 30px; height: 20px; border-radius: 2px; margin-bottom: 3px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .eq span { font-size: 0.65rem; font-weight: bold; text-transform: uppercase; }
+        input { width: 35px; height: 35px; text-align: center; font-size: 1.1rem; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; }
+        .btn-save { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background: var(--rojo); color: white; border: none; padding: 15px 0; border-radius: 30px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.3); width: 85%; max-width: 400px; font-size: 1rem; z-index: 200; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏆 MUNDIAL 2026</h1>
+    <p>72 Partidos de Grupos - Hora España</p>
+</header>
+
+<div id="calendario" class="contenedor"></div>
+
+<button class="btn-save" onclick="save()">💾 GUARDAR MIS RESULTADOS</button>
+
+<script>
+const data = [
+    // FECHAS Y HORARIOS CONVERTIDOS A ESPAÑA (CEST)
+    {d:"Jueves 11 JUN", h:"21:00", l:"México", li:"mx", v:"Sudáfrica", vi:"za", id:"p1"},
+    {d:"Viernes 12 JUN", h:"04:00", l:"Corea Sur", li:"kr", v:"Chequia", vi:"cz", id:"p2"},
+    {d:"Viernes 12 JUN", h:"21:00", l:"Canadá", li:"ca", v:"Bosnia", vi:"ba", id:"p3"},
+    {d:"Sábado 13 JUN", h:"03:00", l:"EE.UU.", li:"us", v:"Paraguay", vi:"py", id:"p4"},
+    {d:"Sábado 13 JUN", h:"21:00", l:"Catar", li:"qa", v:"Suiza", vi:"ch", id:"p5"},
+    {d:"Domingo 14 JUN", h:"00:00", l:"Brasil", li:"br", v:"Marruecos", vi:"ma", id:"p6"},
+    {d:"Domingo 14 JUN", h:"03:00", l:"Haití", li:"ht", v:"Escocia", vi:"gb-sct", id:"p7"},
+    {d:"Domingo 14 JUN", h:"06:00", l:"Australia", li:"au", v:"Turquía", vi:"tr", id:"p8"},
+    {d:"Domingo 14 JUN", h:"19:00", l:"Alemania", li:"de", v:"Curazao", vi:"cw", id:"p9"},
+    {d:"Domingo 14 JUN", h:"22:00", l:"Países Bajos", li:"nl", v:"Japón", vi:"jp", id:"p10"},
+    {d:"Lunes 15 JUN", h:"01:00", l:"C. Marfil", li:"ci", v:"Ecuador", vi:"ec", id:"p11"},
+    {d:"Lunes 15 JUN", h:"04:00", l:"Suecia", li:"se", v:"Túnez", vi:"tn", id:"p12"},
+    {d:"Lunes 15 JUN", h:"18:00", l:"España", li:"es", v:"Cabo Verde", vi:"cv", id:"p13"},
+    {d:"Lunes 15 JUN", h:"21:00", l:"Bélgica", li:"be", v:"Egipto", vi:"eg", id:"p14"},
+    {d:"Martes 16 JUN", h:"00:00", l:"Arabia Saudí", li:"sa", v:"Uruguay", vi:"uy", id:"p15"},
+    {d:"Martes 16 JUN", h:"03:00", l:"Irán", li:"ir", v:"N. Zelanda", vi:"nz", id:"p16"},
+    {d:"Martes 16 JUN", h:"21:00", l:"Francia", li:"fr", v:"Senegal", vi:"sn", id:"p17"},
+    {d:"Miércoles 17 JUN", h:"00:00", l:"Irak", li:"iq", v:"Noruega", vi:"no", id:"p18"},
+    {d:"Miércoles 17 JUN", h:"03:00", l:"Argentina", li:"ar", v:"Argelia", vi:"dz", id:"p19"},
+    {d:"Miércoles 17 JUN", h:"06:00", l:"Austria", li:"at", v:"Jordania", vi:"jo", id:"p20"},
+    {d:"Miércoles 17 JUN", h:"19:00", l:"Portugal", li:"pt", v:"RD Congo", vi:"cd", id:"p21"},
+    {d:"Miércoles 17 JUN", h:"22:00", l:"Inglaterra", li:"gb-eng", v:"Croacia", vi:"hr", id:"p22"},
+    {d:"Jueves 18 JUN", h:"01:00", l:"Ghana", li:"gh", v:"Panamá", vi:"pa", id:"p23"},
+    {d:"Jueves 18 JUN", h:"04:00", l:"Uzbekistán", li:"uz", v:"Colombia", vi:"co", id:"p24"},
+    {d:"Jueves 18 JUN", h:"18:00", l:"Chequia", li:"cz", v:"Sudáfrica", vi:"za", id:"p25"},
+    {d:"Jueves 18 JUN", h:"21:00", l:"Suiza", li:"ch", v:"Bosnia", vi:"ba", id:"p26"},
+    {d:"Viernes 19 JUN", h:"00:00", l:"Canadá", li:"ca", v:"Catar", vi:"qa", id:"p27"},
+    {d:"Viernes 19 JUN", h:"03:00", l:"México", li:"mx", v:"Corea Sur", vi:"kr", id:"p28"},
+    {d:"Viernes 19 JUN", h:"21:00", l:"EE.UU.", li:"us", v:"Australia", vi:"au", id:"p29"},
+    {d:"Sábado 20 JUN", h:"00:00", l:"Escocia", li:"gb-sct", v:"Marruecos", vi:"ma", id:"p30"},
+    {d:"Sábado 20 JUN", h:"03:00", l:"Brasil", li:"br", v:"Haití", vi:"ht", id:"p31"},
+    {d:"Sábado 20 JUN", h:"06:00", l:"Turquía", li:"tr", v:"Paraguay", vi:"py", id:"p32"},
+    {d:"Sábado 20 JUN", h:"19:00", l:"Países Bajos", li:"nl", v:"Suecia", vi:"se", id:"p33"},
+    {d:"Sábado 20 JUN", h:"22:00", l:"Alemania", li:"de", v:"C. Marfil", vi:"ci", id:"p34"},
+    {d:"Domingo 21 JUN", h:"04:00", l:"Ecuador", li:"ec", v:"Curazao", vi:"cw", id:"p35"},
+    {d:"Domingo 21 JUN", h:"06:00", l:"Túnez", li:"tn", v:"Japón", vi:"jp", id:"p36"},
+    {d:"Domingo 21 JUN", h:"18:00", l:"España", li:"es", v:"Arabia Saudí", vi:"sa", id:"p37"},
+    {d:"Domingo 21 JUN", h:"21:00", l:"Bélgica", li:"be", v:"Irán", vi:"ir", id:"p38"},
+    {d:"Lunes 22 JUN", h:"00:00", l:"Uruguay", li:"uy", v:"Cabo Verde", vi:"cv", id:"p39"},
+    {d:"Lunes 22 JUN", h:"03:00", l:"N. Zelanda", li:"nz", v:"Egipto", vi:"eg", id:"p40"},
+    {d:"Lunes 22 JUN", h:"19:00", l:"Argentina", li:"ar", v:"Austria", vi:"at", id:"p41"},
+    {d:"Lunes 22 JUN", h:"23:00", l:"Francia", li:"fr", v:"Irak", vi:"iq", id:"p42"},
+    {d:"Martes 23 JUN", h:"02:00", l:"Noruega", li:"no", v:"Senegal", vi:"sn", id:"p43"},
+    {d:"Martes 23 JUN", h:"05:00", l:"Jordania", li:"jo", v:"Argelia", vi:"dz", id:"p44"},
+    {d:"Martes 23 JUN", h:"19:00", l:"Portugal", li:"pt", v:"Uzbekistán", vi:"uz", id:"p45"},
+    {d:"Martes 23 JUN", h:"22:00", l:"Inglaterra", li:"gb-eng", v:"Ghana", vi:"gh", id:"p46"},
+    {d:"Miércoles 24 JUN", h:"01:00", l:"Panamá", li:"pa", v:"Croacia", vi:"hr", id:"p47"},
+    {d:"Miércoles 24 JUN", h:"04:00", l:"Colombia", li:"co", v:"RD Congo", vi:"cd", id:"p48"},
+    {d:"Miércoles 24 JUN", h:"21:00", l:"Suiza", li:"ch", v:"Canadá", vi:"ca", id:"p49"},
+    {d:"Miércoles 24 JUN", h:"21:00", l:"Bosnia", li:"ba", v:"Catar", vi:"qa", id:"p50"},
+    {d:"Jueves 25 JUN", h:"00:00", l:"Escocia", li:"gb-sct", v:"Brasil", vi:"br", id:"p51"},
+    {d:"Jueves 25 JUN", h:"00:00", l:"Marruecos", li:"ma", v:"Haití", vi:"ht", id:"p52"},
+    {d:"Jueves 25 JUN", h:"03:00", l:"Chequia", li:"cz", v:"México", vi:"mx", id:"p53"},
+    {d:"Jueves 25 JUN", h:"03:00", l:"Sudáfrica", li:"za", v:"Corea Sur", vi:"kr", id:"p54"},
+    {d:"Jueves 25 JUN", h:"22:00", l:"Curazao", li:"cw", v:"C. Marfil", vi:"ci", id:"p55"},
+    {d:"Jueves 25 JUN", h:"22:00", l:"Ecuador", li:"ec", v:"Alemania", vi:"de", id:"p56"},
+    {d:"Viernes 26 JUN", h:"01:00", l:"Japón", li:"jp", v:"Suecia", vi:"se", id:"p57"},
+    {d:"Viernes 26 JUN", h:"01:00", l:"Túnez", li:"tn", v:"Países Bajos", vi:"nl", id:"p58"},
+    {d:"Viernes 26 JUN", h:"04:00", l:"Turquía", li:"tr", v:"EE.UU.", vi:"us", id:"p59"},
+    {d:"Viernes 26 JUN", h:"04:00", l:"Paraguay", li:"py", v:"Australia", vi:"au", id:"p60"},
+    {d:"Viernes 26 JUN", h:"21:00", l:"Noruega", li:"no", v:"Francia", vi:"fr", id:"p61"},
+    {d:"Viernes 26 JUN", h:"21:00", l:"Senegal", li:"sn", v:"Irak", vi:"iq", id:"p62"},
+    {d:"Sábado 27 JUN", h:"02:00", l:"Cabo Verde", li:"cv", v:"Arabia Saudí", vi:"sa", id:"p63"},
+    {d:"Sábado 27 JUN", h:"02:00", l:"Uruguay", li:"uy", v:"España", vi:"es", id:"p64"},
+    {d:"Sábado 27 JUN", h:"05:00", l:"Egipto", li:"eg", v:"Irán", vi:"ir", id:"p65"},
+    {d:"Sábado 27 JUN", h:"05:00", l:"N. Zelanda", li:"nz", v:"Bélgica", vi:"be", id:"p66"},
+    {d:"Sábado 27 JUN", h:"23:00", l:"Panamá", li:"pa", v:"Inglaterra", vi:"gb-eng", id:"p67"},
+    {d:"Sábado 27 JUN", h:"23:00", l:"Croacia", li:"hr", v:"Ghana", vi:"gh", id:"p68"},
+    {d:"Domingo 28 JUN", h:"01:30", l:"Colombia", li:"co", v:"Portugal", vi:"pt", id:"p69"},
+    {d:"Domingo 28 JUN", h:"01:30", l:"RD Congo", li:"cd", v:"Uzbekistán", vi:"uz", id:"p70"},
+    {d:"Domingo 28 JUN", h:"04:00", l:"Argelia", li:"dz", v:"Austria", vi:"at", id:"p71"},
+    {d:"Domingo 28 JUN", h:"04:00", l:"Jordania", li:"jo", v:"Argentina", vi:"ar", id:"p72"}
+];
+
+function draw() {
+    const cont = document.getElementById('calendario');
+    let diaActual = "";
+    data.forEach(p => {
+        if(p.d !== diaActual) {
+            diaActual = p.d;
+            cont.innerHTML += `<div class="dia-sep">${diaActual}</div>`;
+        }
+        const gL = localStorage.getItem(p.id+'l') || '';
+        const gV = localStorage.getItem(p.id+'v') || '';
+        cont.innerHTML += `
+        <div class="card">
+            <div class="info">${p.h}</div>
+            <div class="partido-box">
+                <div class="eq"><img src="https://flagcdn.com/w80/${p.li}.png"><span>${p.l}</span></div>
+                <input type="number" id="${p.id}l" value="${gL}">
+                <span>-</span>
+                <input type="number" id="${p.id}v" value="${gV}">
+                <div class="eq"><img src="https://flagcdn.com/w80/${p.vi}.png"><span>${p.v}</span></div>
+            </div>
+        </div>`;
+    });
+}
+
+function save() {
+    data.forEach(p => {
+        localStorage.setItem(p.id+'l', document.getElementById(p.id+'l').value);
+        localStorage.setItem(p.id+'v', document.getElementById(p.id+'v').value);
+    });
+    alert("🏆 ¡Los 72 partidos han sido guardados!");
+}
+
+draw();
+</script>
+</body>
+</html>
